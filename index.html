@@ -1,0 +1,687 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Social Media Post Maker</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    
+<link rel="stylesheet" href="style.css" /></head>
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">
+            <i class="fas fa-palette"></i>
+            <span>Social Media Post Maker</span>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-outline" onclick="resetCanvas()">
+                <i class="fas fa-redo"></i> Reset
+            </button>
+            <button class="btn btn-outline" onclick="undoAction()">
+                <i class="fas fa-undo"></i> Undo
+            </button>
+            <button class="btn btn-primary" onclick="showExportModal()">
+                <i class="fas fa-download"></i> Export
+            </button>
+        </div>
+    </header>
+
+    <!-- Platform Bar -->
+    <div class="platform-bar">
+        <span class="platform-label"><i class="fas fa-share-alt"></i> Platform:</span>
+        <div class="platform-buttons">
+            <button class="platform-btn facebook active" data-platform="facebook" onclick="selectPlatform(this)">
+                <i class="fab fa-facebook-f"></i> 
+            </button>
+            <button class="platform-btn twitter" data-platform="twitter" onclick="selectPlatform(this)">
+                <i class="fab fa-twitter"></i> 
+            </button>
+            <button class="platform-btn instagram" data-platform="instagram" onclick="selectPlatform(this)">
+                <i class="fab fa-instagram"></i> 
+            </button>
+            <button class="platform-btn youtube" data-platform="youtube" onclick="selectPlatform(this)">
+                <i class="fab fa-youtube"></i> 
+            </button>
+            <button class="platform-btn whatsapp" data-platform="whatsapp" onclick="selectPlatform(this)">
+                <i class="fab fa-whatsapp"></i> 
+            </button>
+        </div>
+
+        <div class="ratio-section">
+            <span class="ratio-label">Ratio:</span>
+            <div class="ratio-buttons" id="ratioButtons">
+                <button class="ratio-btn active" data-ratio="1:1" onclick="selectRatio(this)">1:1</button>
+                <button class="ratio-btn" data-ratio="4:5" onclick="selectRatio(this)">4:5</button>
+                <button class="ratio-btn" data-ratio="16:9" onclick="selectRatio(this)">16:9</button>
+                <button class="ratio-btn" data-ratio="9:16" onclick="selectRatio(this)">9:16</button>
+                <button class="ratio-btn" data-ratio="3:4" onclick="selectRatio(this)">3:4</button>
+            </div>
+        </div>
+
+        <div class="ratio-section">
+            <span class="ratio-label">Cover:</span>
+            <div class="ratio-buttons" id="coverButtons">
+                <button class="ratio-btn" data-cover="fb-cover" onclick="selectCover(this)">FB </button>
+                <button class="ratio-btn" data-cover="yt-cover" onclick="selectCover(this)">YT </button>
+                <button class="ratio-btn" data-cover="tw-cover" onclick="selectCover(this)">TW </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <!-- Tab Navigation -->
+            <div class="tab-nav">
+                <button class="tab-btn active" data-tab="background" onclick="switchTab(this)">
+                    <i class="fas fa-fill-drip"></i>
+                    Background
+                </button>
+                <button class="tab-btn" data-tab="text" onclick="switchTab(this)">
+                    <i class="fas fa-font"></i>
+                    Text
+                </button>
+                <button class="tab-btn" data-tab="layers" onclick="switchTab(this)">
+                    <i class="fas fa-layer-group"></i>
+                    Layers
+                </button>
+            </div>
+
+            <!-- Background Tab -->
+            <div class="tab-content active" id="tab-background">
+                <!-- Background Type Toggle -->
+                <div class="bg-type-toggle">
+                    <button class="bg-type-btn active" data-bgtype="color" onclick="switchBgType(this)">
+                        <i class="fas fa-palette"></i> Color
+                    </button>
+                    <button class="bg-type-btn" data-bgtype="image" onclick="switchBgType(this)">
+                        <i class="fas fa-image"></i> Image
+                    </button>
+                </div>
+
+                <!-- Color Controls -->
+                <div id="colorControls">
+                    <div class="tab-section">
+                        <div class="section-title">
+                            <i class="fas fa-square"></i> Background Color
+                        </div>
+                        <div class="color-type-toggle">
+                            <button class="color-type-btn active" onclick="switchColorType(this, 'solid')">Solid</button>
+                            <button class="color-type-btn" onclick="switchColorType(this, 'gradient')">Gradient</button>
+                        </div>
+
+                        <div id="solidColorControls">
+                            <div class="color-picker-wrapper">
+                                <div class="color-input-wrapper">
+                                    <input type="color" id="bgColor" value="#1A1A2E" onchange="updateBgColor(this.value)" />
+                                </div>
+                                <input type="text" class="color-hex" id="bgColorHex" value="#1A1A2E" onchange="updateBgColorFromHex(this.value)" />
+                            </div>
+                            <div class="color-presets" id="colorPresets">
+                                <!-- Generated by JS -->
+                            </div>
+                        </div>
+
+                        <div id="gradientColorControls" class="gradient-controls">
+                            <div class="color-picker-wrapper">
+                                <div class="color-input-wrapper">
+                                    <input type="color" id="gradientColor1" value="#6C5CE7" onchange="updateGradient()" />
+                                </div>
+                                <span style="font-size:12px;color:var(--text-muted)">Color 1</span>
+                            </div>
+                            <div class="color-picker-wrapper">
+                                <div class="color-input-wrapper">
+                                    <input type="color" id="gradientColor2" value="#00CEC9" onchange="updateGradient()" />
+                                </div>
+                                <span style="font-size:12px;color:var(--text-muted)">Color 2</span>
+                            </div>
+                            <div class="gradient-angle">
+                                <span style="font-size:12px;color:var(--text-muted)">Angle:</span>
+                                <input type="range" id="gradientAngle" min="0" max="360" value="135" oninput="updateGradient()" />
+                                <span class="angle-value" id="angleValue">135°</span>
+                            </div>
+                            <div class="gradient-presets" id="gradientPresets">
+                                <!-- Generated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Image Controls -->
+                <div id="imageControls" style="display:none;">
+                    <div class="tab-section">
+                        <div class="section-title">
+                            <i class="fas fa-image"></i> Background Image
+                        </div>
+                        <div class="image-upload-area" onclick="document.getElementById('bgImageInput').click()">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>Click to upload background image</p>
+                            <p style="font-size:11px;margin-top:4px;">Supports: JPG, PNG, GIF, SVG, WEBP</p>
+                            <input type="file" id="bgImageInput" accept="image/*" style="display:none" onchange="handleBgImageUpload(this)" />
+                        </div>
+
+                        <div id="bgImagePreview" style="display:none;">
+                            <div class="drag-preview">
+                                <img id="bgPreviewImg" src="" alt="Preview" />
+                                <p class="drag-hint"><i class="fas fa-arrows-alt"></i> Drag to reposition on canvas</p>
+                            </div>
+
+                            <div class="slider-control">
+                                <div class="slider-label">
+                                    <span>Brightness</span>
+                                    <span class="slider-value" id="brightnessVal">100%</span>
+                                </div>
+                                <input type="range" id="brightness" min="0" max="200" value="100" oninput="updateBgImageFilter()" />
+                                <div class="slider-buttons">
+                                    <button class="slider-btn" onclick="adjustSlider('brightness', -5)">-</button>
+                                    <button class="slider-btn" onclick="adjustSlider('brightness', 5)">+</button>
+                                </div>
+                            </div>
+
+                            <div class="slider-control">
+                                <div class="slider-label">
+                                    <span>Contrast</span>
+                                    <span class="slider-value" id="contrastVal">100%</span>
+                                </div>
+                                <input type="range" id="contrast" min="0" max="200" value="100" oninput="updateBgImageFilter()" />
+                                <div class="slider-buttons">
+                                    <button class="slider-btn" onclick="adjustSlider('contrast', -5)">-</button>
+                                    <button class="slider-btn" onclick="adjustSlider('contrast', 5)">+</button>
+                                </div>
+                            </div>
+
+                            <div class="slider-control">
+                                <div class="slider-label">
+                                    <span>Darkness</span>
+                                    <span class="slider-value" id="darknessVal">0%</span>
+                                </div>
+                                <input type="range" id="darkness" min="0" max="100" value="0" oninput="updateBgImageFilter()" />
+                                <div class="slider-buttons">
+                                    <button class="slider-btn" onclick="adjustSlider('darkness', -5)">-</button>
+                                    <button class="slider-btn" onclick="adjustSlider('darkness', 5)">+</button>
+                                </div>
+                            </div>
+
+                            <div class="slider-control">
+                                <div class="slider-label">
+                                    <span>Blur</span>
+                                    <span class="slider-value" id="blurVal">0px</span>
+                                </div>
+                                <input type="range" id="blur" min="0" max="20" value="0" oninput="updateBgImageFilter()" />
+                                <div class="slider-buttons">
+                                    <button class="slider-btn" onclick="adjustSlider('blur', -1)">-</button>
+                                    <button class="slider-btn" onclick="adjustSlider('blur', 1)">+</button>
+                                </div>
+                            </div>
+
+                            <div class="slider-control">
+                                <div class="slider-label">
+                                    <span>Opacity</span>
+                                    <span class="slider-value" id="bgOpacityVal">100%</span>
+                                </div>
+                                <input type="range" id="bgOpacity" min="0" max="100" value="100" oninput="updateBgImageFilter()" />
+                                <div class="slider-buttons">
+                                    <button class="slider-btn" onclick="adjustSlider('bgOpacity', -5)">-</button>
+                                    <button class="slider-btn" onclick="adjustSlider('bgOpacity', 5)">+</button>
+                                </div>
+                            </div>
+
+                            <div class="slider-control">
+                                <div class="slider-label">
+                                    <span>Sepia</span>
+                                    <span class="slider-value" id="sepiaVal">0%</span>
+                                </div>
+                                <input type="range" id="sepia" min="0" max="100" value="0" oninput="updateBgImageFilter()" />
+                                <div class="slider-buttons">
+                                    <button class="slider-btn" onclick="adjustSlider('sepia', -5)">-</button>
+                                    <button class="slider-btn" onclick="adjustSlider('sepia', 5)">+</button>
+                                </div>
+                            </div>
+
+                            <div class="slider-control">
+                                <div class="slider-label">
+                                    <span>Warmth</span>
+                                    <span class="slider-value" id="warmthVal">0%</span>
+                                </div>
+                                <input type="range" id="warmth" min="0" max="100" value="0" oninput="updateBgImageFilter()" />
+                                <div class="slider-buttons">
+                                    <button class="slider-btn" onclick="adjustSlider('warmth', -5)">-</button>
+                                    <button class="slider-btn" onclick="adjustSlider('warmth', 5)">+</button>
+                                </div>
+                            </div>
+
+                            <div class="slider-control">
+                                <div class="slider-label">
+                                    <span>Tint</span>
+                                    <span class="slider-value" id="tintVal">0%</span>
+                                </div>
+                                <input type="range" id="tint" min="0" max="100" value="0" oninput="updateBgImageFilter()" />
+                                <div class="slider-buttons">
+                                    <button class="slider-btn" onclick="adjustSlider('tint', -5)">-</button>
+                                    <button class="slider-btn" onclick="adjustSlider('tint', 5)">+</button>
+                                </div>
+                            </div>
+
+                            <div class="slider-control">
+                                <div class="slider-label">
+                                    <span>Hue</span>
+                                    <span class="slider-value" id="hueVal">0°</span>
+                                </div>
+                                <input type="range" id="hue" min="0" max="360" value="0" oninput="updateBgImageFilter()" />
+                                <div class="slider-buttons">
+                                    <button class="slider-btn" onclick="adjustSlider('hue', -10)">-</button>
+                                    <button class="slider-btn" onclick="adjustSlider('hue', 10)">+</button>
+                                </div>
+                            </div>
+
+                            <div class="slider-control">
+                                <div class="slider-label">
+                                    <span>Saturation</span>
+                                    <span class="slider-value" id="saturationVal">100%</span>
+                                </div>
+                                <input type="range" id="saturation" min="0" max="200" value="100" oninput="updateBgImageFilter()" />
+                                <div class="slider-buttons">
+                                    <button class="slider-btn" onclick="adjustSlider('saturation', -5)">-</button>
+                                    <button class="slider-btn" onclick="adjustSlider('saturation', 5)">+</button>
+                                </div>
+                            </div>
+
+                            <div class="slider-control">
+                                <div class="slider-label">
+                                    <span>Image Size</span>
+                                    <span class="slider-value" id="imageSizeVal">100%</span>
+                                </div>
+                                <input type="range" id="imageSize" min="10" max="300" value="100" oninput="updateBgImageFilter()" />
+                                <div class="slider-buttons">
+                                    <button class="slider-btn" onclick="adjustSlider('imageSize', -5)">-</button>
+                                    <button class="slider-btn" onclick="adjustSlider('imageSize', 5)">+</button>
+                                </div>
+                            </div>
+
+                            <div class="cover-photo-section">
+                                <div class="cover-photo-title">
+                                    <i class="fas fa-crop-alt"></i> Crop &amp; Position
+                                </div>
+                                <div class="slider-control">
+                                    <div class="slider-label">
+                                        <span>Position X</span>
+                                        <span class="slider-value" id="posXVal">50%</span>
+                                    </div>
+                                    <input type="range" id="posX" min="0" max="100" value="50" oninput="updateBgImageFilter()" />
+                                    <div class="slider-buttons">
+                                        <button class="slider-btn" onclick="adjustSlider('posX', -2)">-</button>
+                                        <button class="slider-btn" onclick="adjustSlider('posX', 2)">+</button>
+                                    </div>
+                                </div>
+                                <div class="slider-control">
+                                    <div class="slider-label">
+                                        <span>Position Y</span>
+                                        <span class="slider-value" id="posYVal">50%</span>
+                                    </div>
+                                    <input type="range" id="posY" min="0" max="100" value="50" oninput="updateBgImageFilter()" />
+                                    <div class="slider-buttons">
+                                        <button class="slider-btn" onclick="adjustSlider('posY', -2)">-</button>
+                                        <button class="slider-btn" onclick="adjustSlider('posY', 2)">+</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Text Tab -->
+            <div class="tab-content" id="tab-text">
+                <div class="tab-section">
+                    <div class="section-title">
+                        <i class="fas fa-font"></i> <button class="add-text-btn" onclick="addTextToCanvas()">
+                    Add Text Content</button>
+                    <button class="add-image-btn" onclick="document.getElementById('layerImageInput').click()">
+                    <i class="fas fa-image"></i> Add Image Element
+                    <input type="file" id="layerImageInput" accept="image/*" style="display:none" onchange="handleLayerImageUpload(this)" />
+                </button>
+                    </div>
+                    <textarea class="text-input-area" id="textContent" placeholder="Enter your text here..." oninput="updateSelectedText()">Your Text Here</textarea>
+                    
+                    <select class="font-select" id="fontFamily" onchange="updateSelectedText()">
+                        <option value="Arial">Arial</option>
+                        <option value="Helvetica">Helvetica</option>
+                        <option value="Georgia">Georgia</option>
+                        <option value="Times New Roman">Times New Roman</option>
+                        <option value="Courier New">Courier New</option>
+                        <option value="Verdana">Verdana</option>
+                        <option value="Impact">Impact</option>
+                        <option value="Comic Sans MS">Comic Sans MS</option>
+                        <option value="Trebuchet MS">Trebuchet MS</option>
+                        <option value="Palatino">Palatino</option>
+                        <option value="Lucida Console">Lucida Console</option>
+                        <option value="Tahoma">Tahoma</option>
+                        <option value="Lobster">Lobster (Web)</option>
+                        <option value="Bebas Neue">Bebas Neue (Web)</option>
+                        <option value="Montserrat">Montserrat (Web)</option>
+                    </select>
+                    
+                    <div class="font-import-box">
+                        <input type="text" id="customFontName" class="font-import-input" placeholder="Google Font Name (e.g. Roboto)" />
+                        <button class="btn btn-primary" onclick="importFont()" style="padding: 6px 10px; font-size: 11px;">
+                            <i class="fas fa-download"></i> Add
+                        </button>
+                    </div>
+                </div>
+
+                <div class="separator"></div>
+
+                <div class="tab-section">
+                    <div class="section-title">
+                        <i class="fas fa-sliders-h"></i> Text Properties
+                    </div>
+                    <div class="text-controls-grid">
+                        <!-- Size -->
+                        <div class="text-control-item">
+                            <label>Size</label>
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <input type="range" id="textSize" min="8" max="200" value="48" oninput="updateTextSize(this.value)" style="flex:1;" />
+                                <span style="font-size:12px;color:var(--primary);min-width:35px;" id="textSizeVal">48px</span>
+                            </div>
+                            <div class="slider-buttons" style="margin-top:6px;">
+                                <button class="slider-btn" onclick="adjustTextSize(-5)">-</button>
+                                <button class="slider-btn" onclick="adjustTextSize(5)">+</button>
+                            </div>
+                        </div>
+
+                        <!-- Style -->
+                        <div class="text-control-item">
+                            <label>Style</label>
+                            <div class="style-buttons">
+                                <button class="style-btn" id="boldBtn" onclick="toggleStyle('bold')"><i class="fas fa-bold"></i></button>
+                                <button class="style-btn" id="italicBtn" onclick="toggleStyle('italic')"><i class="fas fa-italic"></i></button>
+                                <button class="style-btn" id="underlineBtn" onclick="toggleStyle('underline')"><i class="fas fa-underline"></i></button>
+                                <button class="style-btn" id="strikeBtn" onclick="toggleStyle('strike')"><i class="fas fa-strikethrough"></i></button>
+                            </div>
+                        </div>
+
+                        <!-- Align -->
+                        <div class="text-control-item">
+                            <label>Align</label>
+                            <div class="align-buttons">
+                                <button class="align-btn" id="alignLeft" onclick="setTextAlign('left')"><i class="fas fa-align-left"></i></button>
+                                <button class="align-btn" id="alignCenter" onclick="setTextAlign('center')"><i class="fas fa-align-center"></i></button>
+                                <button class="align-btn" id="alignRight" onclick="setTextAlign('right')"><i class="fas fa-align-right"></i></button>
+                            </div>
+                        </div>
+
+                        <!-- Text Wrap -->
+                        <div class="text-control-item">
+                            <div style="display:flex; justify-content:space-between; align-items:center; background: rgba(108, 92, 231, 0.05); padding: 10px; border-radius: 8px; border: 1px solid var(--border);">
+                                <label style="margin-bottom:0; font-size:13px; font-weight:600; color:var(--text-muted);">Text Wrap</label>
+                                <label class="switch">
+                                    <input type="checkbox" id="textWrapToggle" onchange="toggleTextWrap(this.checked)" />
+                                    <span class="slider-toggle"></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Text Color -->
+                        <div class="text-control-item">
+                            <label>Text Color</label>
+                            <div class="color-type-toggle">
+                                <button class="color-type-btn active" onclick="switchTextColorType(this, 'solid')">Solid</button>
+                                <button class="color-type-btn" onclick="switchTextColorType(this, 'gradient')">Gradient</button>
+                            </div>
+                            <div id="textSolidColor">
+                                <div class="color-picker-wrapper">
+                                    <div class="color-input-wrapper">
+                                        <input type="color" id="textColor" value="#FFFFFF" oninput="updateTextColor()" />
+                                    </div>
+                                    <input type="text" class="color-hex" id="textColorHex" value="#FFFFFF" style="font-size:12px;" oninput="updateTextColorFromHex(this.value)" />
+                                </div>
+                            </div>
+                            <div id="textGradientColor" style="display:none;">
+                                <div class="color-picker-wrapper">
+                                    <div class="color-input-wrapper">
+                                        <input type="color" id="textGradColor1" value="#FFFFFF" oninput="updateTextGradient()" />
+                                    </div>
+                                    <input type="color" id="textGradColor2" value="#6C5CE7" oninput="updateTextGradient()" style="width:40px;height:30px;border:none;cursor:pointer;" />
+                                </div>
+                                <div class="gradient-angle">
+                                    <input type="range" id="textGradAngle" min="0" max="360" value="90" oninput="updateTextGradient()" style="flex:1;" />
+                                    <span class="angle-value" id="textGradAngleVal">90°</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- BG Toggle -->
+                        <div class="text-control-item" style="margin-top: 15px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; background: rgba(108, 92, 231, 0.05); padding: 10px; border-radius: 8px; border: 1px solid var(--border);">
+                                <label style="margin-bottom:0; font-size:13px; font-weight:600; color:var(--text-muted);">Text Background</label>
+                                <label class="switch">
+                                    <input type="checkbox" id="textBgToggle" checked="" onchange="toggleTextBg(this.checked)" />
+                                    <span class="slider-toggle"></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- BG Color -->
+                        <div class="text-control-item" id="textBgColorContainer">
+                            <label>BG Color</label>
+                            <div class="color-picker-wrapper">
+                                <div class="color-input-wrapper">
+                                    <input type="color" id="textBgColor" value="#000000" oninput="updateTextBgColor()" />
+                                </div>
+                                <span style="font-size:11px;color:var(--text-muted);">Background</span>
+                            </div>
+                        </div>
+
+                        <!-- BG Opacity -->
+                        <div class="text-control-item" id="textBgOpacityContainer">
+                            <label>BG Opacity</label>
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <input type="range" id="textBgOpacity" min="0" max="100" value="70" oninput="updateTextBgOpacity(this.value)" style="flex:1;" />
+                                <span style="font-size:12px;color:var(--primary);min-width:35px;" id="textBgOpacityVal">70%</span>
+                            </div>
+                            <div class="slider-buttons" style="margin-top:6px;">
+                                <button class="slider-btn" onclick="adjustTextBgOpacity(-5)">-</button>
+                                <button class="slider-btn" onclick="adjustTextBgOpacity(5)">+</button>
+                            </div>
+                        </div>
+
+                        <!-- Line Height -->
+                        <div class="text-control-item">
+                            <label>Line Height</label>
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <input type="range" id="lineHeight" min="0.5" max="4" value="1.2" step="0.1" oninput="updateLineHeight(this.value)" style="flex:1;" />
+                                <span style="font-size:12px;color:var(--primary);min-width:35px;" id="lineHeightVal">1.2</span>
+                            </div>
+                            <div class="slider-buttons" style="margin-top:6px;">
+                                <button class="slider-btn" onclick="adjustLineHeight(-0.1)">-</button>
+                                <button class="slider-btn" onclick="adjustLineHeight(0.1)">+</button>
+                            </div>
+                        </div>
+
+                        <!-- Letter Spacing -->
+                        <div class="text-control-item">
+                            <label>Letter Sp.</label>
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <input type="range" id="letterSpacing" min="-5" max="30" value="0" step="0.5" oninput="updateLetterSpacing(this.value)" style="flex:1;" />
+                                <span style="font-size:12px;color:var(--primary);min-width:35px;" id="letterSpacingVal">0px</span>
+                            </div>
+                            <div class="slider-buttons" style="margin-top:6px;">
+                                <button class="slider-btn" onclick="adjustLetterSpacing(-1)">-</button>
+                                <button class="slider-btn" onclick="adjustLetterSpacing(1)">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="separator"></div>
+
+                <div class="tab-section">
+                    <div class="section-title">
+                        <i class="fas fa-moon"></i> Text Shadow
+                    </div>
+                    
+                    <div class="3d-toggle-box">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <label style="margin-bottom:0; font-size:13px; font-weight:600; color:var(--text-muted);">Outer Shadow</label>
+                            <label class="switch">
+                                <input type="checkbox" id="textShadowToggle" onchange="updateTextShadow()" />
+                                <span class="slider-toggle"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="shadowControls" style="display:none; margin-top:15px;">
+                        <div class="shadow-controls-grid">
+                            <div class="shadow-control-item">
+                                <label>Offset X</label>
+                                <input type="range" id="shadowX" min="-20" max="20" value="2" oninput="updateTextShadow()" />
+                            </div>
+                            <div class="shadow-control-item">
+                                <label>Offset Y</label>
+                                <input type="range" id="shadowY" min="-20" max="20" value="2" oninput="updateTextShadow()" />
+                            </div>
+                            <div class="shadow-control-item">
+                                <label>Blur</label>
+                                <input type="range" id="shadowBlur" min="0" max="30" value="5" oninput="updateTextShadow()" />
+                            </div>
+                            <div class="shadow-control-item">
+                                <label>Color</label>
+                                <input type="color" id="shadowColor" value="#000000" oninput="updateTextShadow()" style="width:100%; height:25px; border-radius:4px; border:1px solid var(--border); cursor:pointer;" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="3d-toggle-box" style="margin-top:10px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <label style="margin-bottom:0; font-size:13px; font-weight:600; color:var(--text-muted);">3D Effect</label>
+                            <label class="switch">
+                                <input type="checkbox" id="text3DToggle" onchange="toggle3D()" />
+                                <span class="slider-toggle"></span>
+                            </label>
+                        </div>
+                        <div id="depthControl" style="display:none; margin-top:10px;">
+                            <label style="font-size:11px; color:var(--text-muted); display:block; margin-bottom:5px;">Depth</label>
+                            <input type="range" id="text3DDepth" min="1" max="10" value="5" oninput="toggle3D()" />
+                        </div>
+                    </div>
+
+                    <div style="margin-top:20px;">
+                        <label style="font-size:12px; font-weight:600; color:var(--text-muted); display:block; margin-bottom:10px;">Shadow Templates</label>
+                        <div class="shadow-templates">
+                            <button class="shadow-tpl-btn" onclick="applyShadowTemplate('glow')">Neon Glow</button>
+                            <button class="shadow-tpl-btn" onclick="applyShadowTemplate('drop')">Soft Drop</button>
+                            <button class="shadow-tpl-btn" onclick="applyShadowTemplate('hard')">Hard Edge</button>
+                            <button class="shadow-tpl-btn" onclick="applyShadowTemplate('retro')">Retro 3D</button>
+                            <button class="shadow-tpl-btn" onclick="applyShadowTemplate('long')">Long Shadow</button>
+                            <button class="shadow-tpl-btn" onclick="applyShadowTemplate('none')">None</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="separator"></div>
+
+            <!-- Layers Tab  <button class="add-text-btn" onclick="addTextToCanvas()">
+                    <i class="fas fa-plus"></i> Add Text Element
+                </button>
+                <button class="add-image-btn" onclick="document.getElementById('layerImageInput').click()">
+                    <i class="fas fa-image"></i> Add Image Element
+                    <input type="file" id="layerImageInput" accept="image/*" style="display:none" onchange="handleLayerImageUpload(this)" />
+                </button>
+            </div> -->-->
+
+            <!-- Layers Tab -->
+            <div class="tab-content" id="tab-layers">
+                <div class="tab-section">
+                    <div class="section-title">
+                        <i class="fas fa-layer-group"></i> Layers
+                        <span style="font-size:11px;color:var(--text-muted);font-weight:400;margin-left:auto;" id="layerCount">0 layers</span>
+                    </div>
+                    <div id="layersList">
+                        <!-- Layers will be added dynamically -->
+                    </div>
+                    <div style="margin-top:12px;">
+                        <button class="add-text-btn" onclick="addTextToCanvas()" style="margin-bottom:8px;">
+                            <i class="fas fa-plus"></i> Add Text Layer
+                        </button>
+                        <button class="add-image-btn" onclick="document.getElementById('layerImageInput2').click()">
+                            <i class="fas fa-image"></i> Add Image Layer
+                            <input type="file" id="layerImageInput2" accept="image/*" style="display:none" onchange="handleLayerImageUpload(this)" />
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Canvas Area -->
+        <div class="canvas-area" id="canvasArea">
+            <div class="canvas-dims" id="canvasDims">1080 × 1080</div>
+            <div class="canvas-wrapper">
+                <div class="canvas" id="canvas" style="width:540px;height:540px;background:#1A1A2E;">
+                    <div class="canvas-bg" id="canvasBg"></div>
+                    <div class="canvas-content" id="canvasContent">
+                        <!-- Text and image elements will be added here -->
+                    </div>
+                </div>
+                <div class="size-indicator" id="sizeIndicator">1080 × 1080 px</div>
+            </div>
+
+            <div class="canvas-overlay-controls">
+                <button class="canvas-ctrl-btn" onclick="zoomIn()" title="Zoom In">
+                    <i class="fas fa-search-plus"></i>
+                </button>
+                <button class="canvas-ctrl-btn" onclick="zoomOut()" title="Zoom Out">
+                    <i class="fas fa-search-minus"></i>
+                </button>
+                <button class="canvas-ctrl-btn" onclick="resetZoom()" title="Reset Zoom">
+                    <i class="fas fa-expand"></i>
+                </button>
+                <button class="canvas-ctrl-btn" onclick="fitToScreen()" title="Fit to Screen">
+                    <i class="fas fa-compress-arrows-alt"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Modal -->
+    <div class="modal-overlay" id="exportModal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeExportModal()">×</button>
+            <h2><i class="fas fa-download"></i> Export Design</h2>
+            <div class="export-options">
+                <div class="export-option" onclick="exportAs('png')">
+                    <i class="fas fa-image"></i>
+                    <div class="export-option-info">
+                        <h3>Export as PNG</h3>
+                        <p>High quality, transparent background support</p>
+                    </div>
+                </div>
+                <div class="export-option" onclick="exportAs('jpg')">
+                    <i class="fas fa-file-image"></i>
+                    <div class="export-option-info">
+                        <h3>Export as JPG</h3>
+                        <p>Compressed format, smaller file size</p>
+                    </div>
+                </div>
+                <div class="export-option" onclick="exportAs('svg')">
+                    <i class="fas fa-vector-square"></i>
+                    <div class="export-option-info">
+                        <h3>Export as SVG</h3>
+                        <p>Vector format, scalable</p>
+                    </div>
+                </div>
+                <div class="export-option" onclick="exportAs('webp')">
+                    <i class="fas fa-file-code"></i>
+                    <div class="export-option-info">
+                        <h3>Export as WebP</h3>
+                        <p>Modern format, best compression</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+
+
+<script src="script.js"></script></body></html>
