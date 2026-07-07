@@ -17,29 +17,27 @@
 
   <textarea id="inputText" placeholder="Type or paste text..."></textarea>
 
+  <div style="display:flex; justify-content:center; margin: 10px 0;">
+    <button onclick="toggleMode()" style="padding: 10px 20px; font-size: 1.1rem; border-radius: 8px; border: none; background: #6366f1; color: white; cursor: pointer;">🔄 Shift >></button>
+  </div>
 
-  <div class="controls">
+  <textarea id="outputText" class="preview" readonly=""></textarea>
+
+  <div class="controls" style="margin-top: 15px;">
     <select id="mode">
       <option value="auto">Auto Detect</option>
       <option value="uniToKruti">Unicode → KrutiDev</option>
       <option value="krutiToUni">KrutiDev → Unicode</option>
     </select>
-
-
-    <button onclick="toggleMode()">🔄 Shift</button>
     <button onclick="copyText()">Copy</button>
     <button onclick="clearText()">Clear</button>
     <button onclick="downloadText()">Download</button>
   </div>
 
-
   <div class="stats">
     Words: <span id="wordCount">0</span> |
     Characters: <span id="charCount">0</span>
   </div>
-
-
-  <textarea id="outputText" class="preview" readonly=""></textarea>
 
 
   <div class="footer">Pro Converter | Fast • Smart • Accurate</div>
